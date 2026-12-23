@@ -1,15 +1,12 @@
-name: Verify reference
+name: Compile starter
 on:
   push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+    branches: [starter]
 permissions:
   contents: read
 jobs:
-  verify:
+  compile:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -17,10 +14,4 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
-      - run: docker compose up -d --wait postgres kafka
-      - run: mvn --batch-mode --no-transfer-progress verify
-      - run: bash scripts/smoke.sh
-      - if: failure()
-        run: tail -n 100 target/smoke/*.log || true
-      - if: always()
-        run: docker compose down -v
+      - run: mvn --batch-mode --no-transfer-progress -DskipTests package

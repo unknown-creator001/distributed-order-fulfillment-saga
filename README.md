@@ -2,6 +2,10 @@
 
 Four independently running Spring Boot service roles, Kafka command/event messaging, separate PostgreSQL databases, durable saga state, transactional outbox, inbox deduplication and compensation.
 
+## Starter branch
+
+Implement the TODOs before consulting the reference. Tests intentionally fail until complete.
+
 ## Learning workflow
 
 Use **starter** to implement the commented TODOs independently. **main** is the full reference. Read LEARNING.md and practice each milestone before looking at the solution. The supplied tests compile in starter but intentionally fail until implementation.

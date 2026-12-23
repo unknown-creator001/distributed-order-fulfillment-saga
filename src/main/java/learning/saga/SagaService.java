@@ -50,28 +50,12 @@ class SagaService {
         return jdbc.update("update orders set status=? where id=? and status=?",next,order,expected)==1;
     }
     void advance(Message m){
-        switch(m.type()){
-            case "RESERVED" -> {if(transition(m.orderId(),"WAIT_INVENTORY","WAIT_PAYMENT"))enqueue("saga-payment",Message.next(m,"CHARGE"));}
-            case "OUT_OF_STOCK" -> transition(m.orderId(),"WAIT_INVENTORY","CANCELLED");
-            case "PAID" -> {if(transition(m.orderId(),"WAIT_PAYMENT","WAIT_SHIPPING"))enqueue("saga-shipping",Message.next(m,"SHIP"));}
-            case "DECLINED" -> {if(transition(m.orderId(),"WAIT_PAYMENT","WAIT_RELEASE"))enqueue("saga-inventory",Message.next(m,"RELEASE"));}
-            case "RELEASED" -> transition(m.orderId(),"WAIT_RELEASE","CANCELLED");
-            case "SHIPPED" -> transition(m.orderId(),"WAIT_SHIPPING","COMPLETED");
-            default -> throw new IllegalArgumentException("Unexpected saga event: "+m.type());
-        }
+        // TODO: Model allowed transitions; enqueue the next command only if the guarded update succeeded.
+        throw new UnsupportedOperationException("TODO implementation");
     }
     void inventory(Message m){
-        if(m.type().equals("RESERVE")){
-            // Lock the stock row while handling availability; the decrement predicate prevents negative stock.
-            int reserved=jdbc.update("update stock set available=available-? where sku=? and available>=?",m.quantity(),m.sku(),m.quantity());
-            if(reserved==1)jdbc.update("insert into reservation(order_id,sku,quantity) values(?,?,?)",m.orderId(),m.sku(),m.quantity());
-            enqueue("saga-events",Message.next(m,reserved==1?"RESERVED":"OUT_OF_STOCK"));
-        } else if(m.type().equals("RELEASE")){
-            // A compensation is a new forward transaction. Only restore stock once.
-            int released=jdbc.update("update reservation set released=true where order_id=? and not released",m.orderId());
-            if(released==1)jdbc.update("update stock set available=available+(select quantity from reservation where order_id=?) where sku=(select sku from reservation where order_id=?)",m.orderId(),m.orderId());
-            enqueue("saga-events",Message.next(m,"RELEASED"));
-        }else throw new IllegalArgumentException("Unexpected inventory command");
+        // TODO: Reserve stock atomically; compensate RELEASE and emit appropriate events.
+        throw new UnsupportedOperationException("TODO implementation");
     }
     void payment(Message m){
         if(!m.type().equals("CHARGE"))throw new IllegalArgumentException("Unexpected payment command");
